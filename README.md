@@ -163,7 +163,7 @@ While Claude works, the pill speaks in light alone, and nothing animates at rest
 | Working | A specular highlight sweeps the top edge of the glass. |
 | A tool fails | The rim flashes red. |
 | Turn done | The rim flashes green. |
-| Pressure | The rim tints amber past 80% of a usage window and breathes red past 90% of the context or a window. |
+| Pressure | The rim tints amber past 80% of a usage window and turns red past 90% of the context or a window, breathing only while Claude works. |
 | Reduce motion on | No sweep, no breathing, no spring: the facts and the colours stay. |
 
 The mod refreshes the shared caches in `~/.claude/.cache` itself (version, status, network), so the facts stay current with the status line turned off.
