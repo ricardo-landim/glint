@@ -403,7 +403,8 @@ function segmentsOf(pillBlocks) {
 const worstPressure = (nowS) => Math.max(s.ctx.pct, ...windows(nowS).map((w) => w.pct));
 
 // How the glass looks now: the glint while working or materialising, a rim flash after
-// an event, an amber rim past 80% of a window, a red rim breathing past 90%.
+// an event, an amber rim past 80% of a window, a red rim past 90%, breathing
+// only while Claude works.
 export function look(now, index, width) {
   const out = {};
   const nowS = Math.floor(now / 1000);
@@ -413,7 +414,7 @@ export function look(now, index, width) {
   const pressure = worstPressure(nowS);
   if (pressure >= 90) {
     out.tint = STATE.red;
-    out.tintStrength = s.modes.reduceMotion ? 0.5 : 0.35 + 0.35 * (0.5 + 0.5 * Math.sin((now / 1800) * 2 * Math.PI));
+    out.tintStrength = s.modes.reduceMotion || !s.working ? 0.5 : 0.35 + 0.35 * (0.5 + 0.5 * Math.sin((now / 1800) * 2 * Math.PI));
   } else if (Math.max(0, ...windows(nowS).map((w) => w.pct)) >= 80) {
     out.tint = STATE.orange;
     out.tintStrength = 0.18;
@@ -426,7 +427,9 @@ function needsFrames(now) {
   const nowS = Math.floor(now / 1000);
   const moving = s.widths.some((w, i) => w !== s.targets[i]) || s.ctxShown !== s.ctx.pct;
   const timed = (s.flash && now < s.flash.until) || now < s.introUntil;
-  return s.working || moving || timed || (!s.modes.reduceMotion && worstPressure(nowS) >= 90);
+  // Pressure alone asks for no frames: a weekly quota stays past 90% for days, and breathing at 20 frames a second
+  // cost half a core per idle session. Idle holds the red rim still; it breathes only while Claude works.
+  return s.working || moving || timed;
 }
 
 function stopFrames() {

@@ -239,14 +239,24 @@ describe("glint mod", () => {
     expect(bgs(pillsOf(await $.ui.render(ABOVE())))[0]).toBe(rest);
   });
 
-  test("pressure over 90% keeps frames coming without any other trigger", async ($, on) => {
+  test("pressure over 90% holds the red rim still while idle, and breathes only while Claude works", async ($, on) => {
     const w = world(on, { tokens: 560_000 });
     await $.session.start(START);
-    await $.ui.render(ABOVE());
-    await w.clock.advance(1500);
+    // The spring settles one step per render, as the app does on each invalidation.
+    for (let n = 0; n < 40; n++) {
+      await $.ui.render(ABOVE());
+      await w.clock.advance(50);
+    }
     const before = w.invalidations;
     await w.clock.advance(1000);
-    expect(w.invalidations - before).toBeGreaterThan(10);
+    expect(w.invalidations - before).toBeLessThan(2);
+    const calm = bgs(pillsOf(await $.ui.render(ABOVE()))).join();
+    await w.clock.advance(400);
+    expect(bgs(pillsOf(await $.ui.render(ABOVE()))).join()).toBe(calm);
+    await $.turn.start({ text: "x", turnId: "t" } as any);
+    const working = w.invalidations;
+    await w.clock.advance(1000);
+    expect(w.invalidations - working).toBeGreaterThan(10);
   });
 
   test("a blank row sits above the pill, and gives way when only one row is free", async ($, on) => {
